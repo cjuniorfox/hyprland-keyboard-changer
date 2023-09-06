@@ -1,0 +1,83 @@
+#!/usr/bin/python3
+import re
+import json
+import sys
+import os
+import socket
+import subprocess
+# Define a mapping of longer variants to their shorter equivalents
+variant_mapping = {
+    "US, intl., with dead keys": "intl",
+    "Dvorak": "Dv",
+    "Brazil": "Br"
+}
+
+def shorten_variant(variant):
+    return variant_mapping.get(variant, variant)
+
+def parse(layout):
+    short_name_match = re.match(r'([^,]+)\s+\(([^)]+)\)', layout)
+    if short_name_match:
+        short_name = short_name_match.group(1)
+        variant = short_name_match.group(2)
+    else:
+        short_name = layout
+        variant = ""
+
+    # Shorten the variant
+    short_variant = shorten_variant(variant)
+
+    return {
+        "keymap": layout,
+        "layout": short_name,
+        "short": short_name[:2],
+        "variant": variant,
+        "short_variant": short_variant
+    }
+    return None
+
+def filter(line):
+    match = re.match(r'^activelayout>>(.+)', line)
+    if match:
+        parts = match.group(1).split(',', 1)        
+        return ','.join(parts[1:]) 
+    return None
+
+def feed_from_sock(sock):
+    while True:
+        data = sock.recv(1024).decode("utf-8")
+        if not data:
+            break;
+        lines = data.splitlines()
+        for data in lines:
+            if data.startswith("activelayout"):
+                result = parse(filter(data))
+                if result:
+                    print(json.dumps(result))
+                    sys.stdout.flush()
+
+def get_main_layout():
+    output = subprocess.check_output(["hyprctl", "devices","-j"]).decode("utf-8")
+    if output:
+        data = json.loads(output)
+    else:
+        return None
+    main_keyboard = next((keyboard for keyboard in data["keyboards"] if keyboard["main"]), None)
+    if main_keyboard:
+        return main_keyboard["active_keymap"]
+    else:
+        return None
+
+def output_main_layout():
+    main_layout = get_main_layout()
+    if main_layout:
+        parse_data = parse(main_layout)
+    if parse_data:
+        print(json.dumps(parse_data))
+        sys.stdout.flush()
+
+output_main_layout()
+sock_path="/tmp/hypr/%s/.socket2.sock" % os.environ.get('HYPRLAND_INSTANCE_SIGNATURE')
+sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+sock.connect(sock_path)
+feed_from_sock(sock)
