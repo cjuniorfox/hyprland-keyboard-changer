@@ -30,13 +30,12 @@ Monitors and change the keyboard layout on Hyprlan
 
 %install
 install -d $RPM_BUILD_ROOT%{_bindir}
-install -m 755 hypr-change-keyboard-layout %{buildroot}%{_bindir}
-install -m 755 hypr-get-keyboard-layout %{buildroot}%{_bindir}
-install -m 755 wol-change-key-bright %{buildroot}%{_bindir}
+install -m 755 hyprland-change-keyboard-layout %{buildroot}%{_bindir}
+install -m 755 hyprland-get-keyboard-layout %{buildroot}%{_bindir}
 
 %files
-%{_bindir}/hypr-change-keyboard-layout
-%{_bindir}/hypr-get-keyboard-layout
+%{_bindir}/hyprland-change-keyboard-layout
+%{_bindir}/hyprland-get-keyboard-layout
 
 %post
 
