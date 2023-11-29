@@ -2,7 +2,7 @@
 %define debug_package %{nil}
 
 Name:           hyprland-keyboard-changer
-Version:        0.0.1
+Version:        0.0.2
 Release:        1%{?dist}
 Summary:        Monitors and change the keyboard layout on Hyprland
 Url:            https://pagure.io/%{srcname}
@@ -40,6 +40,9 @@ install -m 755 hyprland-get-keyboard-layout %{buildroot}%{_bindir}
 %post
 
 %changelog
+* Wed Nov 29 2023 Junior_FOX <cjuniorfox@gmail.com> 0.0.2-1
+- Added the dvorak intl to the shorten names (cjuniorfox@gmail.com)
+
 * Wed Sep 06 2023 Junior_FOX <cjuniorfox@gmail.com> 0.0.1-1
 - new package built with tito
 
