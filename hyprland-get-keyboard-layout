@@ -9,6 +9,7 @@ import subprocess
 variant_mapping = {
     "US, intl., with dead keys": "intl",
     "Dvorak": "Dv",
+    "Dvorak, intl., with dead keys":"Dv,intl",
     "Brazil": "Br"
 }
 
