@@ -2,7 +2,7 @@
 %define debug_package %{nil}
 
 Name:           hyprland-keyboard-changer
-Version:        0.0.3
+Version:        0.0.4
 Release:        1%{?dist}
 Summary:        Monitors and change the keyboard layout on Hyprland
 Url:            https://pagure.io/%{srcname}
@@ -40,6 +40,11 @@ install -m 755 hyprland-get-keyboard-layout %{buildroot}%{_bindir}
 %post
 
 %changelog
+* Tue Jul 09 2024 Junior <cjuniorfox@gmail.com> 0.0.4-1
+- chore: added new README/md for the project (cjuniorfox@gmail.com)
+- chore: better redability (cjuniorfox@gmail.com)
+- chore: better readable (cjuniorfox@gmail.com)
+
 * Sun May 26 2024 Junior_FOX <cjuniorfox@gmail.com> 0.0.3-1
 - fix socks lookup (cjuniorfox@gmail.com)
 
