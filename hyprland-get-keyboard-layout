@@ -89,5 +89,12 @@ try:
     sock.connect(sock_path)
     feed_from_sock(sock)
 except socket.error as e:
-    sys.stderr.write(f"Socket error: {e}\n")
-    sys.exit(1)
+    sock_path = f'/tmp/hypr/{HYPRLAND_INSTANCE_SIGNATURE}/.socket2.sock'
+    #In case of failure, try to read from /tmp
+    try:
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        sock.connect(sock_path)
+        feed_from_sock(sock)
+    except socket.error as e:
+        sys.stderr.write(f"Socket error: {e}\n")
+        sys.exit(1)
