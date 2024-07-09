@@ -5,11 +5,12 @@ import sys
 import os
 import socket
 import subprocess
+
 # Define a mapping of longer variants to their shorter equivalents
 variant_mapping = {
     "US, intl., with dead keys": "intl",
     "Dvorak": "Dv",
-    "Dvorak, intl., with dead keys":"Dv,intl",
+    "Dvorak, intl., with dead keys": "Dv,intl",
     "Brazil": "Br"
 }
 
@@ -35,52 +36,58 @@ def parse(layout):
         "variant": variant,
         "short_variant": short_variant
     }
-    return None
 
 def filter(line):
     match = re.match(r'^activelayout>>(.+)', line)
     if match:
-        parts = match.group(1).split(',', 1)        
-        return ','.join(parts[1:]) 
+        parts = match.group(1).split(',', 1)
+        return ','.join(parts[1:])
     return None
 
 def feed_from_sock(sock):
     while True:
         data = sock.recv(1024).decode("utf-8")
         if not data:
-            break;
+            break
         lines = data.splitlines()
-        for data in lines:
-            if data.startswith("activelayout"):
-                result = parse(filter(data))
+        for line in lines:
+            if line.startswith("activelayout"):
+                result = parse(filter(line))
                 if result:
                     print(json.dumps(result))
                     sys.stdout.flush()
 
 def get_main_layout():
-    output = subprocess.check_output(["hyprctl", "devices","-j"]).decode("utf-8")
-    if output:
+    try:
+        output = subprocess.check_output(["hyprctl", "devices", "-j"]).decode("utf-8")
         data = json.loads(output)
-    else:
-        return None
-    main_keyboard = next((keyboard for keyboard in data["keyboards"] if keyboard["main"]), None)
-    if main_keyboard:
-        return main_keyboard["active_keymap"]
-    else:
-        return None
+        main_keyboard = next((keyboard for keyboard in data["keyboards"] if keyboard["main"]), None)
+        if main_keyboard:
+            return main_keyboard["active_keymap"]
+    except subprocess.CalledProcessError as e:
+        sys.stderr.write(f"Error fetching devices: {e}\n")
+    except json.JSONDecodeError as e:
+        sys.stderr.write(f"Error decoding JSON: {e}\n")
+    return None
 
 def output_main_layout():
     main_layout = get_main_layout()
     if main_layout:
         parse_data = parse(main_layout)
-    if parse_data:
-        print(json.dumps(parse_data))
-        sys.stdout.flush()
+        if parse_data:
+            print(json.dumps(parse_data))
+            sys.stdout.flush()
 
 output_main_layout()
-XDG_RUNTIME_DIR=os.environ.get('XDG_RUNTIME_DIR')
-HYPRLAND_INSTANCE_SIGNATURE=os.environ.get('HYPRLAND_INSTANCE_SIGNATURE')
-sock_path=f'{XDG_RUNTIME_DIR}/hypr/{HYPRLAND_INSTANCE_SIGNATURE}/.socket2.sock'
-sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-sock.connect(sock_path)
-feed_from_sock(sock)
+
+XDG_RUNTIME_DIR = os.environ.get('XDG_RUNTIME_DIR')
+HYPRLAND_INSTANCE_SIGNATURE = os.environ.get('HYPRLAND_INSTANCE_SIGNATURE')
+sock_path = f'{XDG_RUNTIME_DIR}/hypr/{HYPRLAND_INSTANCE_SIGNATURE}/.socket2.sock'
+
+try:
+    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    sock.connect(sock_path)
+    feed_from_sock(sock)
+except socket.error as e:
+    sys.stderr.write(f"Socket error: {e}\n")
+    sys.exit(1)
